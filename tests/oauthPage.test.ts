@@ -21,6 +21,7 @@ import type { ProviderFlowState } from '@/features/oauth/hooks/useOAuthFlows';
 import { resolveCallbackUrl, XAI_CALLBACK_URL } from '@/features/oauth/callbackUrl';
 import { resolveFlowView, splitAuthUrl } from '@/features/oauth/flowView';
 import { buildPluginOAuthProviderCards, OAUTH_PROVIDERS } from '@/features/oauth/providers';
+import { tmxVisibleOAuthProviders } from '@/tmx/hiddenFeatures';
 import {
   KIMI_CHINESE_AFFILIATE_URL,
   KIMI_INTERNATIONAL_AFFILIATE_URL,
@@ -139,7 +140,10 @@ describe('OAuth provider gallery', () => {
           createElement(MemoryRouter, null, createElement(OAuthPage))
         )
       );
-      for (const provider of OAUTH_PROVIDERS) {
+      // TokenMAXX hides some tiles (src/tmx/hiddenFeatures.ts): the page lists only visible ones.
+      const visible = tmxVisibleOAuthProviders(OAUTH_PROVIDERS);
+      expect(markup).not.toContain('GitHub Copilot');
+      for (const provider of visible) {
         const label =
           typeof provider.label === 'string' ? provider.label : i18n.t(provider.label.key);
         expect(markup).toContain(label);
@@ -148,7 +152,7 @@ describe('OAuth provider gallery', () => {
       expect(markup).toContain(i18n.t('siwc.bind'));
       expect(markup).not.toMatch(/auth_login\.|vertex_import\.|siwc\./);
       // 每个磁贴都是打开对话框的按钮（提供商 + Vertex + SIWC 绑定）
-      expect(markup.match(/aria-haspopup="dialog"/g)?.length).toBe(OAUTH_PROVIDERS.length + 2);
+      expect(markup.match(/aria-haspopup="dialog"/g)?.length).toBe(visible.length + 2);
     });
   }
 

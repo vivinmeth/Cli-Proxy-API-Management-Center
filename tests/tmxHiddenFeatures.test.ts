@@ -2,8 +2,14 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import i18n from '../src/i18n/index';
-import { TMX_SHOW, tmxShowsProviderBrand, tmxShowsQuotaProvider } from '../src/tmx/hiddenFeatures';
+import {
+  TMX_SHOW,
+  tmxShowsProviderBrand,
+  tmxShowsQuotaProvider,
+  tmxVisibleOAuthProviders,
+} from '../src/tmx/hiddenFeatures';
 import { PROVIDER_BRAND_ORDER } from '../src/features/providers/descriptors';
+import { OAUTH_PROVIDERS } from '../src/features/oauth/providers';
 import { buildProviderGroups } from '../src/features/providers/useProviderWorkbench';
 import { useCodexCreditOverage } from '../src/features/quota/providers/codex/useCodexCreditOverage';
 import { codexCreditOverageKey } from '../src/features/quota/providers/codex/creditOverage';
@@ -22,6 +28,7 @@ describe('TokenMAXX hidden upstream features', () => {
     expect(TMX_SHOW).toEqual({
       codexCreditOverage: false,
       copilotQuota: false,
+      copilotLogin: false,
       aiCodeMirrorPartner: false,
     });
     expect(tmxShowsQuotaProvider('copilot')).toBe(false);
@@ -71,5 +78,14 @@ describe('TokenMAXX hidden upstream features', () => {
     expect(count('codex')).toBe(1);
     expect(count('claude')).toBe(1);
     expect(JSON.stringify(groups)).not.toContain('invitecode');
+  });
+
+  test('the OAuth page offers no GitHub Copilot sign-in tile', () => {
+    // Upstream ships the tile; the page lists only what the fork filter lets through.
+    expect(OAUTH_PROVIDERS.map((card) => card.id)).toContain('copilot');
+    const visible = tmxVisibleOAuthProviders(OAUTH_PROVIDERS).map((card) => card.id);
+    expect(visible).not.toContain('copilot');
+    expect(visible).toContain('codex');
+    expect(visible).toHaveLength(OAUTH_PROVIDERS.length - 1);
   });
 });

@@ -26,6 +26,7 @@ import {
   supportsManualCallback,
   type OAuthProviderCard,
 } from './providers';
+import { tmxVisibleOAuthProviders } from '@/tmx/hiddenFeatures';
 import styles from './OAuthPage.module.scss';
 
 /** 对话框焦点标识：Vertex 不是 OAuth 提供商，用保留 id 避免与提供商冲突。 */
@@ -50,7 +51,8 @@ export function OAuthPage() {
 
   const pluginProviders = usePluginOAuthProviders(apiBase);
   const providerCards = useMemo<OAuthProviderCard[]>(
-    () => [...OAUTH_PROVIDERS, ...pluginProviders],
+    // TokenMAXX hides some upstream sign-in tiles (src/tmx/hiddenFeatures.ts).
+    () => [...tmxVisibleOAuthProviders(OAUTH_PROVIDERS), ...pluginProviders],
     [pluginProviders]
   );
 

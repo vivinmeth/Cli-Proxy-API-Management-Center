@@ -35,7 +35,7 @@ import type { QuotaCardState } from '../providers';
 import type { QuotaProviderType } from '../providers/types';
 import { isQuotaRefreshDisabled, type QuotaFileEntry } from '../logic';
 import { maskEmailsInText } from '../emailMask';
-import { formatCodexPlanLabel } from '../providers/codex/data';
+import { planLabelFor } from '../ledgerPlan';
 import {
   buildProviderSummary,
   extractLedgerLimits,
@@ -286,31 +286,6 @@ function LimitMeter({ limit, now }: { limit: LedgerLimit; now: number }) {
     </div>
   );
 }
-
-const planLabelFor = (
-  entry: QuotaFileEntry,
-  quota: QuotaCardState | undefined,
-  t: TFunction
-): string | null => {
-  if (!quota || quota.status !== 'success') return null;
-  if (entry.type === 'claude') {
-    const planType = (quota as { planType?: string | null }).planType;
-    return planType ? t(`claude_quota.${planType}`) : null;
-  }
-  if (entry.type === 'codex') {
-    return formatCodexPlanLabel((quota as { planType?: string | null }).planType, t);
-  }
-  if (entry.type === 'xai') {
-    return (quota as { billing?: { planLabel?: string } | null }).billing?.planLabel ?? null;
-  }
-  if (entry.type === 'devin') {
-    return (quota as { plan?: string | null }).plan ?? null;
-  }
-  if (entry.type === 'meta') {
-    return (quota as { data?: { planName?: string } }).data?.planName ?? null;
-  }
-  return null;
-};
 
 function LedgerRow({
   entry,

@@ -13,6 +13,10 @@ import {
   selectRowLimits,
   soonestUpcomingReset,
 } from '@/features/quota/ledgerModel';
+import type { TFunction } from 'i18next';
+import { planLabelFor } from '@/features/quota/ledgerPlan';
+import type { QuotaFileEntry } from '@/features/quota/logic';
+import type { QuotaCardState } from '@/features/quota/providers';
 
 const NOW = Date.UTC(2026, 9, 20, 12, 0, 0);
 const HOUR = 3_600_000;
@@ -249,5 +253,28 @@ describe('ledger rows', () => {
       { provider: 'codex', entries: [entries[0], entries[2]] },
       { provider: 'claude', entries: [entries[1]] },
     ]);
+  });
+});
+
+describe('ledger plan labels', () => {
+  const entry = (type: 'codex' | 'kimi') =>
+    ({ type, file: { name: `${type}.json`, type } }) as unknown as QuotaFileEntry;
+  const t = ((key: string) => key) as unknown as TFunction;
+
+  test('Codex rows use the same plan formatter as the cards, new tiers included', () => {
+    const label = (planType: string) =>
+      planLabelFor(entry('codex'), { status: 'success', planType } as unknown as QuotaCardState, t);
+    expect(label('pro')).toBe('codex_quota.plan_pro');
+    expect(label('prolite')).toBe('codex_quota.plan_prolite');
+    expect(label('pro_max')).toBe('codex_quota.plan_promax');
+    expect(label('self_serve_business_prolite')).toBe('codex_quota.plan_business_premium');
+    expect(label('plus')).toBe('codex_quota.plan_plus');
+  });
+
+  test('Kimi rows show the official plan name, and nothing when /me failed', () => {
+    const quota = (planName: string | null) =>
+      ({ status: 'success', rows: [], planName }) as unknown as QuotaCardState;
+    expect(planLabelFor(entry('kimi'), quota('Andante'), t)).toBe('Andante');
+    expect(planLabelFor(entry('kimi'), quota(null), t)).toBeNull();
   });
 });

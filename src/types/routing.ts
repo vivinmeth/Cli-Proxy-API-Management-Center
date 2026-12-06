@@ -15,6 +15,8 @@ export const ROUTING_STRATEGIES: readonly RoutingStrategy[] = [
   'round-robin',
   'weighted-round-robin',
   'fill-first',
+  // TokenMAXX fork: see src/tmx/routing/strategy.ts.
+  'reset-soonest',
 ];
 
 /** v8 `api-keys.<family>` lists whose keys schedule one by one. */

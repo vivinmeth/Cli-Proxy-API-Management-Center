@@ -23,6 +23,7 @@ import type {
   PayloadParamValidationErrorCode,
 } from '@/types/visualConfig';
 import { DEFAULT_VISUAL_VALUES, isPayloadReplaceRole } from '@/types/visualConfig';
+import { isResetSoonest, RESET_SOONEST } from '@/tmx/routing/strategy';
 import {
   parseConfigDocument,
   serializeConfigHead,
@@ -570,7 +571,7 @@ export function parseRoutingStrategy(raw: unknown): RoutingStrategy {
     return 'weighted-round-robin';
   }
   if (['fill-first', 'fillfirst', 'ff'].includes(normalized)) return 'fill-first';
-  if (['reset-soonest', 'resetsoonest'].includes(normalized)) return 'reset-soonest';
+  if (isResetSoonest(normalized)) return RESET_SOONEST;
   return 'round-robin';
 }
 

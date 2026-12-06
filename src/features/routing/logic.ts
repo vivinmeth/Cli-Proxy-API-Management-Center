@@ -475,7 +475,8 @@ export function resolveRoute(
     if (!hasActive && total > 0) {
       state = 'active';
       hasActive = true;
-      if (strategy !== 'fill-first') {
+      // Fill-first and reset-soonest pick one member at a time, so no split is previewed.
+      if (strategy !== 'fill-first' && strategy !== 'reset-soonest') {
         for (const member of members) {
           const value = units.get(member.key);
           if (value !== undefined) member.share = Math.round((value / total) * 1000) / 10;

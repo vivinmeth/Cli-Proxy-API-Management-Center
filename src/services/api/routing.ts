@@ -22,6 +22,7 @@ import {
   type RoutingStrategy,
 } from '@/types/routing';
 import { maskApiKey } from '@/utils/format';
+import { isResetSoonest, RESET_SOONEST } from '@/tmx/routing/strategy';
 import { isRecord } from '@/utils/helpers';
 
 const MODEL_REQUEST_CONCURRENCY = 4;
@@ -99,6 +100,7 @@ export function normalizeRoutingStrategy(value: unknown): RoutingStrategy {
     return 'weighted-round-robin';
   }
   if (['fill-first', 'fillfirst', 'ff'].includes(text)) return 'fill-first';
+  if (isResetSoonest(text)) return RESET_SOONEST;
   // CPA runs an unrecognised strategy as round-robin.
   return 'round-robin';
 }

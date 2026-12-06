@@ -4,6 +4,8 @@ import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
 import { FieldLabel } from '@/components/ui/FieldLabel';
 import { InfoTip } from '@/components/ui/Tooltip';
 import { ROUTING_STRATEGIES, type RoutingSettings, type RoutingStrategy } from '@/types/routing';
+import { RESET_SOONEST } from '@/tmx/routing/strategy';
+import { ResetSoonestNote } from '@/tmx/routing/ResetSoonestNote';
 import styles from '../RoutingPage.module.scss';
 
 const strategyKey = (strategy: RoutingStrategy) => strategy.replace(/-/g, '_');
@@ -18,13 +20,16 @@ export interface PolicyPanelProps {
 }
 
 function StrategyMark({ strategy }: { strategy: RoutingStrategy }) {
-  // Three dots: even (round-robin), graded (weighted), first one filled (fill-first).
+  // Three dots: even (round-robin), graded (weighted), first one filled (fill-first),
+  // last one filled (reset-soonest: whichever resets first, not the first in line).
   const opacities =
     strategy === 'round-robin'
       ? [1, 1, 1]
       : strategy === 'weighted-round-robin'
         ? [1, 0.6, 0.3]
-        : [1, 0.25, 0.25];
+        : strategy === RESET_SOONEST
+          ? [0.25, 0.25, 1]
+          : [1, 0.25, 0.25];
   return (
     <svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true" focusable="false">
       {opacities.map((opacity, index) => (
@@ -133,6 +138,7 @@ export function PolicyPanel({ settings, disabled = false, onChange }: PolicyPane
             );
           })}
         </div>
+        {settings.strategy === RESET_SOONEST && <ResetSoonestNote />}
       </section>
 
       <section className={styles.policyRow}>

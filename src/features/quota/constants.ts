@@ -8,6 +8,7 @@ export const QUOTA_TAB_ORDER: readonly QuotaProviderType[] = [
   'xai',
   'kimi',
   'devin',
+  'copilot',
   'meta',
   'plugin',
 ];
@@ -32,6 +33,12 @@ export const DEFAULT_QUOTA_VIEW_MODE: QuotaViewMode = 'ledger';
 /** 水位三档阈值（剩余 ≥70 绿 / ≥30 琥珀 / <30 红），卡片水位条与 ledger 共用。 */
 export const QUOTA_PROGRESS_HIGH_THRESHOLD = 70;
 export const QUOTA_PROGRESS_MEDIUM_THRESHOLD = 30;
+/** Card layout (Even rows / Stacked / Compact), kept in localStorage across sessions. */
+export const QUOTA_CARD_LAYOUT_KEY = 'quotaPage.cardLayout';
+
+/** Column minimums and gaps for the Stacked and Compact layouts; Even rows uses `.grid`. */
+export const QUOTA_STACKED_COLUMNS = { minColumnWidth: 340, gap: 16 } as const;
+export const QUOTA_COMPACT_COLUMNS = { minColumnWidth: 260, gap: 10 } as const;
 
 /** 与 useRevealGroup 的 GROUP_MAX_TOTAL 一致：卡片级联总预算 360ms。 */
 export const CARD_ENTRANCE_BUDGET_MS = 360;

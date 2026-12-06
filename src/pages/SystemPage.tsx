@@ -25,7 +25,7 @@ import {
 import { apiClient, configApi, modelsApi, versionApi } from '@/services/api';
 import { useApiKeyForModels } from '@/hooks/useApiKeysForModels';
 import { formatDateTimeValue } from '@/utils/format';
-import { compareVersions } from '@/utils/compareVersions';
+import { tmxCompareVersions } from '@/tmx/versions';
 import { classifyModels } from '@/utils/models';
 import { STORAGE_KEY_AUTH } from '@/utils/constants';
 import { BRAND_LOGO, BRAND_NAME } from '@/tmx/brand';
@@ -271,7 +271,7 @@ export function SystemPage() {
       const data = await versionApi.checkLatest();
       const latestRaw = data?.['latest-version'] ?? data?.latest_version ?? data?.latest ?? '';
       const latest = typeof latestRaw === 'string' ? latestRaw : String(latestRaw ?? '');
-      const comparison = compareVersions(latest, auth.serverVersion);
+      const comparison = tmxCompareVersions(latest, auth.serverVersion);
 
       if (!latest) {
         showNotification(t('system_info.version_check_error'), 'error');

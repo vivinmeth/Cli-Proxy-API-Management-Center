@@ -355,3 +355,11 @@
     opacity: 0.6;
   }
 }
+
+// TokenMAXX fork: our brand panel (src/tmx/LoginWordmark) hides on phones, so there is no hero
+// band for the form to clear; keep the base top padding instead of upstream's band offset.
+@media (max-width: $breakpoint-mobile) and (min-height: 560px) {
+  .main {
+    padding-top: 24px;
+  }
+}

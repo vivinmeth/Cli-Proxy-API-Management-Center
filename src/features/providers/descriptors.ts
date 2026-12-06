@@ -1,4 +1,5 @@
 import type { ProviderBrand } from './types';
+import { tmxShowsProviderBrand } from '@/tmx/hiddenFeatures';
 
 export interface ProviderDescriptor {
   id: ProviderBrand;
@@ -321,4 +322,4 @@ export const PROVIDER_BRAND_ORDER: ProviderBrand[] = [
   'fennoAI',
   'qiniuCloud',
   'aiCodeMirror',
-];
+].filter((brand) => tmxShowsProviderBrand(brand)) as ProviderBrand[];

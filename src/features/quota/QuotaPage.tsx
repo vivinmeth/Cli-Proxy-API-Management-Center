@@ -32,6 +32,7 @@ import { QuotaTimeline } from './components/QuotaTimeline';
 import { QuotaHistoryPanel } from '@/tmx/quotahistory/QuotaHistoryPanel';
 import { QuotaLedger } from './components/QuotaLedger';
 import { maskEmailsInText } from './emailMask';
+import { tmxShowsQuotaProvider } from '@/tmx/hiddenFeatures';
 import {
   CARD_ENTRANCE_BUDGET_MS,
   DEFAULT_QUOTA_VIEW_MODE,
@@ -69,7 +70,8 @@ import { useQuotaBatchLoader } from './hooks/useQuotaBatchLoader';
 import { readQuotaUiState, writeQuotaUiState } from './uiState';
 import styles from './QuotaPage.module.scss';
 
-const TAB_IDS: string[] = ['all', ...QUOTA_TAB_ORDER];
+// TokenMAXX hides some upstream quota providers (src/tmx/hiddenFeatures.ts): no tab, no cards.
+const TAB_IDS: string[] = ['all', ...QUOTA_TAB_ORDER.filter((type) => tmxShowsQuotaProvider(type))];
 const SKELETON_CARD_COUNT = 6;
 
 /**
@@ -202,7 +204,10 @@ export function QuotaPage() {
   const tick = useNow(sortMode !== 'default');
   const sortNow = sortMode === 'default' ? 0 : tick;
 
-  const entries = useMemo(() => classifyQuotaFiles(files), [files]);
+  const entries = useMemo(
+    () => classifyQuotaFiles(files).filter((entry) => tmxShowsQuotaProvider(entry.type)),
+    [files]
+  );
   const tabCounts = useMemo(() => buildTabCounts(entries), [entries]);
   // Account-level settings span every page and tab, so count over all entries.
   const codexCreditOverageCounts = useMemo(

@@ -31,6 +31,7 @@ import {
 } from '@/features/authFiles/constants';
 import { deriveAuthFileIdentity } from '@/features/authFiles/identity';
 import { resolveAuthFileQuotaType } from '@/features/authFiles/logic';
+import { tmxShowsQuotaProvider } from '@/tmx/hiddenFeatures';
 import type { AuthFileStatusBarData } from '@/features/authFiles/hooks/useAuthFilesStatusBarCache';
 import { AuthFileQuotaSection } from '@/features/authFiles/components/AuthFileQuotaSection';
 import { InfoTip } from '@/components/ui/Tooltip';
@@ -100,7 +101,9 @@ export function AuthFileCard(props: AuthFileCardProps) {
   const typeColor = getTypeColor(providerKey, resolvedTheme);
 
   const quotaType = resolveAuthFileQuotaType(file, quotaFilterType);
-  const showQuotaLayout = Boolean(quotaType) && !isRuntimeOnly && !compact;
+  // TokenMAXX hides some upstream quota panels (src/tmx/hiddenFeatures.ts).
+  const showQuotaLayout =
+    Boolean(quotaType) && tmxShowsQuotaProvider(quotaType ?? '') && !isRuntimeOnly && !compact;
 
   const successCount = file.successCount ?? 0;
   const failureCount = file.failureCount ?? 0;

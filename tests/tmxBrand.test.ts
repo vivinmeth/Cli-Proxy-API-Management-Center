@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { BRAND_LOGO, BRAND_NAME, resolveDeployEnv } from '../src/tmx/brand';
+import { LoginWordmark } from '../src/tmx/LoginWordmark';
+import { LOGIN_BRAND_NAME } from '../src/pages/LoginPage';
 
 describe('tokenmaxx brand', () => {
   test('ships an inline SVG logo so the single-file build stays self-contained', () => {
@@ -27,5 +31,12 @@ describe('tokenmaxx brand', () => {
     expect(resolveDeployEnv('https://example.com')).toBeNull();
     expect(resolveDeployEnv('')).toBeNull();
     expect(resolveDeployEnv('http://[bad')).toBeNull();
+  });
+
+  test('the login page carries our name and wordmark, not upstream branding', () => {
+    expect(LOGIN_BRAND_NAME).toBe(BRAND_NAME);
+    const html = renderToStaticMarkup(createElement(LoginWordmark));
+    expect(html.match(/>(TOKEN|MAXX|PROXY)</g)).toEqual(['>TOKEN<', '>MAXX<', '>PROXY<']);
+    expect(html).not.toContain('CLI Proxy API');
   });
 });

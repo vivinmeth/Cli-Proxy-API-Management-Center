@@ -6,6 +6,7 @@
 
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useQuotaRefreshFailure } from '@/tmx/useQuotaRefreshFailure';
 import {
   captureQuotaCacheGeneration,
   commitIfQuotaCacheCurrent,
@@ -21,8 +22,9 @@ import { getQuotaMap, getQuotaSetter, type QuotaAdapter, type QuotaCardState } f
 const getQuotaState = (adapter: QuotaAdapter, file: AuthFileItem): QuotaCardState | undefined =>
   getQuotaMap(adapter)[getQuotaCacheKey(file)];
 
-export function useQuotaActions(disableControls: boolean) {
+export function useQuotaActions(disableControls: boolean, showEmails = false) {
   const { t } = useTranslation();
+  const showRefreshFailure = useQuotaRefreshFailure(showEmails);
   const showNotification = useNotificationStore((state) => state.showNotification);
   const [resettingQuotaName, setResettingQuotaName] = useState<string | null>(null);
 
@@ -59,14 +61,11 @@ export function useQuotaActions(disableControls: boolean) {
             ...prev,
             [cacheKey]: adapter.buildErrorState(message, status, err),
           }));
-          showNotification(
-            t('auth_files.quota_refresh_failed', { name: file.name, message }),
-            'error'
-          );
+          showRefreshFailure(file.name, message);
         });
       }
     },
-    [disableControls, resettingQuotaName, showNotification, t]
+    [disableControls, resettingQuotaName, showNotification, showRefreshFailure, t]
   );
 
   const resetQuota = useCallback(

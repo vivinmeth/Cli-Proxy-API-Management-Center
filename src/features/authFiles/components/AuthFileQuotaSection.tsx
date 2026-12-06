@@ -1,6 +1,7 @@
 import { QuotaErrorMessage } from '@/features/quota/components/QuotaErrorMessage';
 import { useCallback } from 'react';
 import { useQuotaActions } from '@/features/quota/hooks/useQuotaActions';
+import { useQuotaRefreshFailure } from '@/tmx/useQuotaRefreshFailure';
 import { useTranslation } from 'react-i18next';
 import {
   captureQuotaCacheGeneration,
@@ -39,6 +40,7 @@ export type AuthFileQuotaSectionProps = {
 export function AuthFileQuotaSection(props: AuthFileQuotaSectionProps) {
   const { file, quotaType, disableControls } = props;
   const { t } = useTranslation();
+  const showRefreshFailure = useQuotaRefreshFailure();
   const showNotification = useNotificationStore((state) => state.showNotification);
   const { resetQuota, resettingQuotaName } = useQuotaActions(disableControls);
   const adapter = QUOTA_ADAPTERS[quotaType];
@@ -95,10 +97,7 @@ export function AuthFileQuotaSection(props: AuthFileQuotaSectionProps) {
           ...prev,
           [cacheKey]: adapter.buildErrorState(message, status, err),
         }));
-        showNotification(
-          t('auth_files.quota_refresh_failed', { name: file.name, message }),
-          'error'
-        );
+        showRefreshFailure(file.name, message);
       });
     }
   }, [
@@ -109,6 +108,7 @@ export function AuthFileQuotaSection(props: AuthFileQuotaSectionProps) {
     quota?.status,
     resettingQuota,
     showNotification,
+    showRefreshFailure,
     t,
     updateQuotaState,
   ]);

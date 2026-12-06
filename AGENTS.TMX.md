@@ -37,9 +37,11 @@ Our changes, which must keep working:
   keeps upstream's reset UI. Strings under `tmx_resets.*`; tests in `tests/tmxResets.test.ts`.
   `../wiki/reset-credits.md`.
 - **Hidden upstream features** (`src/tmx/hiddenFeatures.ts`): the Codex "spend credits after
-  limit" switch, the Copilot quota panel and the AIcodemirror partner card stay off. Each flag
-  guards the one list or hook that shows it; upstream's files stay in place. Turn one on only
-  with Vivin's go. Tests: `tests/tmxHiddenFeatures.test.ts`.
+  limit" switch, the Copilot quota panel and sign-in tile, and the AIcodemirror partner card
+  stay off. Each flag guards the one list or hook that shows it; upstream's files stay in place.
+  Turn one on only with Vivin's go. Tests: `tests/tmxHiddenFeatures.test.ts`.
+- **Update check** (`src/tmx/versions.ts`): the System page counts a `-tokenmaxx.N` or git-describe
+  backend build of the latest upstream tag as current, not as a prerelease of it.
 - Details: `../wiki/ui-ledger-and-releases.md`, `../wiki/observability-plan.md`.
 
 ## Done
